@@ -55,8 +55,7 @@ repository's `docs/policy-mapping.md`.
 ## Licensing
 
 Dataset: CC BY 4.0, as declared in the card metadata. Code in the
-companion repository: MIT. This split is the recommended arrangement,
-pending the author's final call.
+companion repository: MIT.
 
 ## Future demo
 

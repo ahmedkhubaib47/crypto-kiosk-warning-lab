@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "crypto-kiosk-warning-lab"
+version = "0.1.0"
+description = "Simulated crypto kiosk for comparing four warning interventions, with a deterministic agent-based simulation and a sample-size calculator for a future human study"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Ahmed Khubaib" }]
+keywords = ["fraud prevention", "crypto kiosk", "warning interventions", "older adults", "simulation", "power analysis"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Security",
+]
+dependencies = []
+
+[project.scripts]
+crypto-kiosk-warning-lab = "crypto_kiosk_warning_lab.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/ahmedkhubaib47/crypto-kiosk-warning-lab"
+Repository = "https://github.com/ahmedkhubaib47/crypto-kiosk-warning-lab"
+Documentation = "https://github.com/ahmedkhubaib47/crypto-kiosk-warning-lab/tree/main/docs"
+Changelog = "https://github.com/ahmedkhubaib47/crypto-kiosk-warning-lab/blob/main/CHANGELOG.md"
+Issues = "https://github.com/ahmedkhubaib47/crypto-kiosk-warning-lab/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+crypto_kiosk_warning_lab = ["py.typed"]

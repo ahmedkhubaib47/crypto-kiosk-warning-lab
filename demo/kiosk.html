@@ -35,7 +35,10 @@
   }
   button.primary { background: #14532d; border-color: #14532d; color: #ffffff; }
   button[aria-pressed="true"] { background: #14202b; color: #ffffff; }
-  button:focus-visible, input:focus-visible { outline: 4px solid #f2b705; outline-offset: 2px; }
+  button:focus-visible, input:focus-visible {
+    outline: 3px solid #14202b; outline-offset: 2px;
+    box-shadow: 0 0 0 7px #f2b705;
+  }
   button:disabled { opacity: 0.45; cursor: not-allowed; }
   #cancel-bar {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
@@ -84,7 +87,9 @@
     <input id="wallet" type="text" autocomplete="off"
            aria-describedby="wallet-help">
     <p class="small" id="wallet-help">Paste or type an address to see the
-       warning that follows a paste.</p>
+       warning that follows a paste. Use made-up text only; never enter a
+       real wallet address into this demo.</p>
+    <p id="entry-error" class="card warning hidden" role="alert"></p>
     <div id="paste-warning" class="card warning hidden" role="alert">
       <strong>You pasted that address.</strong> If someone sent you this
       address by message, email, or phone, stop and check who they are
@@ -96,7 +101,7 @@
 
   <section id="intervention" class="card hidden" aria-live="polite"
            aria-labelledby="intervention-heading">
-    <h2 id="intervention-heading">3. Before you continue</h2>
+    <h2 id="intervention-heading" tabindex="-1">3. Before you continue</h2>
     <div id="arm-a" class="hidden">
       <div class="card warning" role="alert">
         <strong>Warning:</strong> Scammers use crypto kiosks. If someone
@@ -122,7 +127,9 @@
     <div id="arm-c" class="hidden">
       <p>Please wait and think before this can continue. The countdown in
          this demo is shortened to 15 seconds.</p>
-      <p class="countdown" id="countdown" aria-live="polite">15</p>
+      <p class="countdown" id="countdown" role="timer"
+         aria-label="Seconds remaining in the wait">15</p>
+      <p id="countdown-status" class="small" aria-live="polite"></p>
       <button type="button" data-decision="proceed" id="arm-c-proceed" disabled>
         Continue after the wait</button>
     </div>
@@ -141,7 +148,7 @@
   </section>
 
   <section id="comprehension" class="card hidden" aria-labelledby="check-heading">
-    <h2 id="check-heading">4. Quick check</h2>
+    <h2 id="check-heading" tabindex="-1">4. Quick check</h2>
     <p>If someone told you to send this money and to keep it secret, what
        should you do before continuing?</p>
     <button type="button" data-answer="wrong">Send it quickly, before they get upset</button>
@@ -182,9 +189,23 @@ function logEvent(type, detail) {
   });
 }
 
+function resetIntervention() {
+  window.clearInterval(countdownTimer);
+  document.getElementById("intervention").classList.add("hidden");
+  document.getElementById("comprehension").classList.add("hidden");
+  document.getElementById("coached-response").classList.add("hidden");
+  document.getElementById("arm-b-proceed").classList.add("hidden");
+  document.getElementById("arm-d-proceed").classList.add("hidden");
+  document.getElementById("countdown-status").textContent = "";
+  document.querySelectorAll("[data-decision], [data-answer]").forEach(
+    function (button) { button.disabled = false; });
+  document.getElementById("arm-c-proceed").disabled = true;
+}
+
 function setArm(next, source) {
   if (["A", "B", "C", "D"].indexOf(next) === -1) { next = "A"; }
   arm = next;
+  resetIntervention();
   var buttons = document.querySelectorAll("[data-arm]");
   buttons.forEach(function (button) {
     button.setAttribute("aria-pressed",
@@ -213,7 +234,26 @@ walletInput.addEventListener("change", function () {
 });
 
 document.getElementById("continue-button").addEventListener("click", function () {
-  var amount = Number(document.getElementById("amount").value);
+  var amountInput = document.getElementById("amount");
+  var amount = Number(amountInput.value);
+  var errorBox = document.getElementById("entry-error");
+  if (!isFinite(amount) || amount <= 0) {
+    errorBox.textContent =
+      "Enter an amount greater than zero before continuing.";
+    errorBox.classList.remove("hidden");
+    amountInput.focus();
+    return;
+  }
+  if (walletInput.value.trim() === "") {
+    errorBox.textContent =
+      "Enter a made-up destination address before continuing. " +
+      "Do not use a real wallet address in this demo.";
+    errorBox.classList.remove("hidden");
+    walletInput.focus();
+    return;
+  }
+  errorBox.classList.add("hidden");
+  resetIntervention();
   logEvent("amount_entered", { amount_usd: amount });
   ["arm-a", "arm-b", "arm-c", "arm-d"].forEach(function (id) {
     document.getElementById(id).classList.add("hidden");
@@ -222,7 +262,9 @@ document.getElementById("continue-button").addEventListener("click", function ()
   document.getElementById("arm-" + arm.toLowerCase()).classList.remove("hidden");
   logEvent("intervention_shown", { arm: arm });
   if (arm === "C") { startCountdown(); }
-  document.getElementById("intervention-heading").scrollIntoView();
+  var heading = document.getElementById("intervention-heading");
+  heading.scrollIntoView();
+  heading.focus();
 });
 
 function startCountdown() {
@@ -230,6 +272,8 @@ function startCountdown() {
   var display = document.getElementById("countdown");
   var proceed = document.getElementById("arm-c-proceed");
   display.textContent = String(remaining);
+  document.getElementById("countdown-status").textContent =
+    "Please wait " + remaining + " seconds. Cancel stays available.";
   proceed.disabled = true;
   window.clearInterval(countdownTimer);
   countdownTimer = window.setInterval(function () {
@@ -238,6 +282,8 @@ function startCountdown() {
     if (remaining <= 0) {
       window.clearInterval(countdownTimer);
       proceed.disabled = false;
+      document.getElementById("countdown-status").textContent =
+        "The wait is finished. You can continue, or cancel.";
       logEvent("countdown_completed", { demo_seconds: 15 });
     }
   }, 1000);
@@ -261,6 +307,7 @@ document.getElementById("contact-called").addEventListener("click", function () 
 document.querySelectorAll("[data-decision]").forEach(function (button) {
   button.addEventListener("click", function () {
     var decision = button.getAttribute("data-decision");
+    button.disabled = true;
     logEvent("decision", { decision: decision });
     document.getElementById("outcome").textContent =
       decision === "pause"
@@ -269,6 +316,7 @@ document.querySelectorAll("[data-decision]").forEach(function (button) {
     if (decision === "proceed") {
       document.getElementById("comprehension").classList.remove("hidden");
       logEvent("comprehension_check_shown", {});
+      document.getElementById("check-heading").focus();
     }
   });
 });
@@ -276,6 +324,9 @@ document.querySelectorAll("[data-decision]").forEach(function (button) {
 document.querySelectorAll("[data-answer]").forEach(function (button) {
   button.addEventListener("click", function () {
     var correct = button.getAttribute("data-answer") === "correct";
+    document.querySelectorAll("[data-answer]").forEach(function (other) {
+      other.disabled = true;
+    });
     logEvent("comprehension_answered", { correct: correct });
     document.getElementById("check-result").textContent = correct
       ? "Correct. Stopping to check is the protective step."
@@ -292,14 +343,14 @@ document.getElementById("cancel-button").addEventListener("click", function () {
 });
 
 document.getElementById("download-log").addEventListener("click", function () {
-  logEvent("event_log_downloaded", { event_count: events.length });
+  logEvent("event_log_downloaded", { event_count: events.length + 1 });
   var blob = new Blob([JSON.stringify(events, null, 2)],
     { type: "application/json" });
   var link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
   link.download = "kiosk-event-log.json";
   link.click();
-  URL.revokeObjectURL(link.href);
+  window.setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
 });
 </script>
 </body>

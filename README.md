@@ -1,5 +1,7 @@
 # Crypto Kiosk Warning Lab
 
+[![CI](https://github.com/ahmedkhubaib47/crypto-kiosk-warning-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmedkhubaib47/crypto-kiosk-warning-lab/actions/workflows/ci.yml)
+
 A simulated crypto kiosk for comparing four warning interventions, with a
 deterministic agent-based simulation, a sample-size calculator for a future
 human study, and a synthetic seed scenario dataset.
@@ -47,7 +49,19 @@ single file with no external assets; select an arm with the buttons or
 with a query parameter such as `demo/kiosk.html?arm=B`. The cancel button
 stays visible throughout, pasting a wallet address triggers a warning, a
 comprehension check follows a proceed decision, and the session event log
-downloads as JSON (schema: `docs/event-log-schema.md`).
+downloads as JSON (schema: `docs/event-log-schema.md`). Use made-up text
+for the destination address; never enter a real wallet address.
+
+Installing the package is optional. `pip install -e .` provides the same
+commands as one console script, plus the importable
+`crypto_kiosk_warning_lab` package:
+
+```bash
+crypto-kiosk-warning-lab simulation     # same as scripts/run_simulation.py
+crypto-kiosk-warning-lab power          # same as scripts/power_analysis.py
+crypto-kiosk-warning-lab analyze-log examples/sample_event_log.json
+crypto-kiosk-warning-lab validate-scenarios data/seed_scenarios.csv
+```
 
 ## Simulation output (v0.1, seed 20270101)
 
@@ -105,6 +119,45 @@ A Hugging Face dataset card and an identical data copy live in
 `huggingface/`, prepared for `akhubaib47/crypto-kiosk-warning-lab`. A
 Hugging Face Space wrapping `demo/kiosk.html` is a possible future demo
 route; it is not part of v0.1.
+
+## Worked example: adapt it to your own warning
+
+1. **Your own wording.** Copy `demo/kiosk.html` and edit the arm section
+   you want to change (`id="arm-a"` to `id="arm-d"`). For example, replace
+   the arm B question text inside `id="arm-b"` with your candidate wording,
+   keep the yes/no buttons and their `id`s, and open the file with
+   `?arm=B`. The event log records the same event types, so sessions stay
+   comparable. Keep the wording rule: never describe a transaction as
+   free of risk; the strongest permitted wording is "no red flags found".
+2. **Analyse a session log.** Download the log from the demo, then:
+
+   ```bash
+   python3 scripts/analyze_event_log.py path/to/kiosk-event-log.json
+   ```
+
+   The log is validated against `docs/event-log-schema.md` first;
+   violations fail naming the event index and field. The summary reports
+   the arm, event counts, wallet pastes, the first decision (the session
+   outcome), and the comprehension result. A synthetic session to try
+   immediately is in `examples/sample_event_log.json`.
+3. **Your own scenarios.** Build a CSV with the columns in the Dataset
+   table below and check it before use:
+
+   ```bash
+   crypto-kiosk-warning-lab validate-scenarios your_scenarios.csv
+   ```
+
+   (or `crypto_kiosk_warning_lab.validation.load_scenarios` in Python).
+   Violations fail naming the data row and field.
+4. **Your own assumptions.** Persona and arm parameters live in
+   `src/crypto_kiosk_warning_lab/simulation.py` (`OUTCOME_PROBS`,
+   `COMPREHENSION_PROBS`, decision-time parameters). Edit them, rerun
+   `scripts/run_simulation.py`, and state the rationale for the new
+   values; they remain assumptions, not estimates. Adding a persona or
+   arm also means extending `PERSONAS`/`ARMS` in
+   `src/crypto_kiosk_warning_lab/__init__.py`, `ARM_NAMES`, the demo
+   sections, and the schema enums, then regenerating the dataset and
+   results.
 
 ## Design and methods
 
@@ -168,8 +221,8 @@ route; it is not part of v0.1.
 
 ## Licensing
 
-Recommended split, pending the author's final call: code under the MIT
-License (`LICENSE`), dataset under CC BY 4.0 (see `huggingface/README.md`).
+Code is under the MIT License (`LICENSE`). The seed dataset is under
+CC BY 4.0 (see `huggingface/README.md`).
 
 ## How to cite
 

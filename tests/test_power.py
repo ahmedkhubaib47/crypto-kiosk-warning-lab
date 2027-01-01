@@ -32,6 +32,23 @@ class TestPower(unittest.TestCase):
             sample_size_per_arm(0.80, 0.80)
         with self.assertRaises(ValueError):
             sample_size_per_arm(1.20, 0.60)
+        with self.assertRaises(ValueError):
+            sample_size_per_arm(0.80, 0.0)
+
+    def test_alpha_and_power_must_be_sane(self):
+        for kwargs in ({"alpha": 0.9}, {"alpha": 0.0}, {"power": 0.3},
+                       {"power": 1.0}):
+            with self.subTest(kwargs=kwargs):
+                with self.assertRaises(ValueError):
+                    sample_size_per_arm(0.80, 0.60, **kwargs)
+
+    def test_table_targets_must_be_drops(self):
+        with self.assertRaises(ValueError):
+            effect_size_table(0.50)  # default targets include 0.50 itself
+        with self.assertRaises(ValueError):
+            effect_size_table(0.80, targets=())
+        rows = effect_size_table(0.50, targets=(0.45, 0.40))
+        self.assertEqual(len(rows), 2)
 
 
 if __name__ == "__main__":

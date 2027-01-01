@@ -1,0 +1,10 @@
+[
+  {"schema_version": "1.0", "session_id": "demo-session", "arm": "B", "event_type": "arm_selected", "elapsed_ms": 12, "detail": {"arm": "B", "source": "url_parameter"}},
+  {"schema_version": "1.0", "session_id": "demo-session", "arm": "B", "event_type": "wallet_address_pasted", "elapsed_ms": 4200, "detail": {}},
+  {"schema_version": "1.0", "session_id": "demo-session", "arm": "B", "event_type": "wallet_address_entered", "elapsed_ms": 5100, "detail": {"length": 42}},
+  {"schema_version": "1.0", "session_id": "demo-session", "arm": "B", "event_type": "amount_entered", "elapsed_ms": 6800, "detail": {"amount_usd": 500}},
+  {"schema_version": "1.0", "session_id": "demo-session", "arm": "B", "event_type": "intervention_shown", "elapsed_ms": 6805, "detail": {"arm": "B"}},
+  {"schema_version": "1.0", "session_id": "demo-session", "arm": "B", "event_type": "coaching_question_answered", "elapsed_ms": 12400, "detail": {"answer": "yes"}},
+  {"schema_version": "1.0", "session_id": "demo-session", "arm": "B", "event_type": "decision", "elapsed_ms": 15900, "detail": {"decision": "abandon", "via": "cancel_button"}},
+  {"schema_version": "1.0", "session_id": "demo-session", "arm": "B", "event_type": "event_log_downloaded", "elapsed_ms": 20100, "detail": {"event_count": 8}}
+]

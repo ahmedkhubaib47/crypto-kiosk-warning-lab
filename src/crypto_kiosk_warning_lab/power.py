@@ -19,12 +19,26 @@ def sample_size_per_arm(
     alpha: float = 0.05,
     power: float = 0.80,
 ) -> int:
-    """Participants per arm to detect baseline_rate -> target_rate."""
+    """Participants per arm to detect baseline_rate -> target_rate.
+
+    Rates must lie in (0, 1) and differ. ``alpha`` is the two-sided
+    significance level and must lie in (0, 0.5); ``power`` must lie in
+    (0.5, 1) and exceed ``alpha``. Values outside those ranges describe
+    a test nobody would run, so they are rejected rather than sized.
+    """
     for name, value in (("baseline_rate", baseline_rate),
-                        ("target_rate", target_rate),
-                        ("alpha", alpha), ("power", power)):
-        if not 0.0 < value < 1.0:
-            raise ValueError(f"{name} must be between 0 and 1, got {value}")
+                        ("target_rate", target_rate)):
+        if isinstance(value, bool) or not 0.0 < value < 1.0:
+            raise ValueError(
+                f"{name} must be a probability between 0 and 1, got {value!r}")
+    if isinstance(alpha, bool) or not 0.0 < alpha < 0.5:
+        raise ValueError(
+            f"alpha must be between 0 and 0.5 (two-sided), got {alpha!r}")
+    if isinstance(power, bool) or not 0.5 < power < 1.0:
+        raise ValueError(f"power must be between 0.5 and 1, got {power!r}")
+    if power <= alpha:
+        raise ValueError(
+            f"power ({power}) must exceed alpha ({alpha})")
     if baseline_rate == target_rate:
         raise ValueError("baseline_rate and target_rate must differ")
     z_alpha = _NORM.inv_cdf(1.0 - alpha / 2.0)
@@ -45,8 +59,25 @@ def effect_size_table(
     targets: tuple[float, ...] = (0.75, 0.70, 0.65, 0.60, 0.55, 0.50),
     alpha: float = 0.05,
     power: float = 0.80,
-) -> list[dict]:
-    rows = []
+) -> list[dict[str, float | int]]:
+    """Sample sizes for a series of target rates below ``baseline_rate``.
+
+    Each target must be a probability in (0, 1) strictly below the
+    baseline; a target at or above the baseline is not a drop and is
+    rejected instead of producing a negative or infinite row.
+    """
+    if not targets:
+        raise ValueError("targets must contain at least one target rate")
+    for target in targets:
+        if isinstance(target, bool) or not 0.0 < target < 1.0:
+            raise ValueError(
+                f"each target must be a probability between 0 and 1, "
+                f"got {target!r}")
+        if target >= baseline_rate:
+            raise ValueError(
+                f"each target must be below baseline_rate "
+                f"({baseline_rate}), got {target!r}")
+    rows: list[dict[str, float | int]] = []
     for target in targets:
         n = sample_size_per_arm(baseline_rate, target, alpha, power)
         rows.append({

@@ -21,10 +21,19 @@ Contributions that keep the project honest and reproducible are welcome.
 ## Workflow
 
 1. Run the quickstart in the README and confirm the tests pass:
-   `python3 -m unittest discover -s tests -v`.
+   `python3 -m unittest discover -s tests -v`. Installing the package
+   (`pip install -e .`) is optional; the scripts run without it.
 2. Make the change, adding or updating tests for behaviour you touch.
+   Input validation lives in
+   `src/crypto_kiosk_warning_lab/validation.py`; schema changes must keep
+   the code, `data/event_log_schema.json`, `docs/event-log-schema.md`,
+   and the README dataset table in agreement.
 3. Regenerate the dataset and simulation summary if your change affects
-   them, and note the change in `CHANGELOG.md`.
+   them (`scripts/generate_seed.py`, `scripts/run_simulation.py`), update
+   any README numbers, and note the change under Unreleased in
+   `CHANGELOG.md`.
+4. Open a pull request; the template checklist covers the ground rules
+   above. Participation is governed by `CODE_OF_CONDUCT.md`.
 
 Human-study proposals belong in `docs/protocol.md` discussion and are
 subject to the ethics/IRB gate in `docs/ethics-irb-gate.md`; no

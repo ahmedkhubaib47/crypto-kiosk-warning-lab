@@ -23,10 +23,11 @@ from __future__ import annotations
 
 import random
 from dataclasses import dataclass
+from typing import Any
 
 from . import ARMS, PERSONAS
 
-ARM_NAMES = {
+ARM_NAMES: dict[str, str] = {
     "A": "plain_warning_banner",
     "B": "direct_question",
     "C": "forced_delay_countdown",
@@ -36,7 +37,7 @@ ARM_NAMES = {
 # Assumed outcome probabilities (proceed, pause, abandon) per persona and arm.
 # "Pause" means the user stops to verify before deciding; "abandon" means the
 # transaction is not completed in this session. Rows sum to 1.
-OUTCOME_PROBS = {
+OUTCOME_PROBS: dict[str, dict[str, tuple[float, float, float]]] = {
     "coached_scam_victim": {
         "A": (0.92, 0.03, 0.05),
         "B": (0.78, 0.12, 0.10),
@@ -64,7 +65,7 @@ OUTCOME_PROBS = {
 }
 
 # Assumed probability of answering the comprehension check correctly.
-COMPREHENSION_PROBS = {
+COMPREHENSION_PROBS: dict[str, dict[str, float]] = {
     "coached_scam_victim": {"A": 0.35, "B": 0.55, "C": 0.50, "D": 0.62},
     "uncoached_scam_victim": {"A": 0.50, "B": 0.70, "C": 0.65, "D": 0.75},
     "legitimate_buyer": {"A": 0.85, "B": 0.88, "C": 0.86, "D": 0.90},
@@ -74,13 +75,13 @@ COMPREHENSION_PROBS = {
 # Assumed mean base decision time in simulated seconds, before the arm's
 # added interaction time. Arm C includes a 60-second countdown plus reading
 # time; arm D includes time to read the trusted-contact prompt.
-BASE_TIME_SECONDS = {
+BASE_TIME_SECONDS: dict[str, float] = {
     "coached_scam_victim": 45.0,
     "uncoached_scam_victim": 60.0,
     "legitimate_buyer": 75.0,
     "legitimate_urgent": 40.0,
 }
-ARM_EXTRA_SECONDS = {"A": 5.0, "B": 18.0, "C": 75.0, "D": 35.0}
+ARM_EXTRA_SECONDS: dict[str, float] = {"A": 5.0, "B": 18.0, "C": 75.0, "D": 35.0}
 PAUSE_EXTRA_SECONDS = 120.0
 TIME_SD_SECONDS = 15.0
 
@@ -90,6 +91,7 @@ SCAM_PERSONAS = ("coached_scam_victim", "uncoached_scam_victim")
 
 @dataclass(frozen=True)
 class Trial:
+    """One simulated session: a persona meeting one warning arm."""
     persona: str
     arm: str
     outcome: str  # proceed | pause | abandon
@@ -98,6 +100,11 @@ class Trial:
 
 
 def simulate_trial(rng: random.Random, persona: str, arm: str) -> Trial:
+    """Draw one trial for ``persona`` under ``arm`` using ``rng``.
+
+    The caller owns the random generator so a whole run stays
+    reproducible from a single seed.
+    """
     if persona not in PERSONAS:
         raise ValueError(f"unknown persona: {persona!r}")
     if arm not in ARMS:
@@ -118,7 +125,7 @@ def simulate_trial(rng: random.Random, persona: str, arm: str) -> Trial:
     return Trial(persona, arm, outcome, round(time_seconds, 2), comprehension)
 
 
-def _summarise(trials: list[Trial]) -> dict:
+def _summarise(trials: list[Trial]) -> dict[str, float | int]:
     n = len(trials)
     counts = {o: sum(1 for t in trials if t.outcome == o)
               for o in ("proceed", "pause", "abandon")}
@@ -133,29 +140,38 @@ def _summarise(trials: list[Trial]) -> dict:
     }
 
 
-def run_simulation(n_per_cell: int = 1000, seed: int = 20270101) -> dict:
-    """Run every persona x arm cell with a fixed seed; fully deterministic."""
+def run_simulation(n_per_cell: int = 1000, seed: int = 20270101) -> dict[str, Any]:
+    """Run every persona x arm cell with a fixed seed; fully deterministic.
+
+    Returns per-arm summaries plus a ``by_persona_arm`` breakdown. The
+    same ``n_per_cell`` and ``seed`` always produce identical output.
+    """
+    if isinstance(n_per_cell, bool) or not isinstance(n_per_cell, int):
+        raise ValueError(f"n_per_cell must be an integer, got {n_per_cell!r}")
     if n_per_cell <= 0:
-        raise ValueError("n_per_cell must be positive")
+        raise ValueError(f"n_per_cell must be positive, got {n_per_cell}")
+    if isinstance(seed, bool) or not isinstance(seed, int):
+        raise ValueError(f"seed must be an integer, got {seed!r}")
     rng = random.Random(seed)
     by_arm: dict[str, list[Trial]] = {arm: [] for arm in ARMS}
-    by_cell: dict[str, dict] = {}
+    by_cell: dict[str, dict[str, float | int]] = {}
     for persona in PERSONAS:
         for arm in ARMS:
             trials = [simulate_trial(rng, persona, arm) for _ in range(n_per_cell)]
             by_arm[arm].extend(trials)
             by_cell[f"{persona}|{arm}"] = _summarise(trials)
 
-    arms_summary = {}
-    legit_mean_time = {}
+    arms_summary: dict[str, dict[str, Any]] = {}
+    legit_mean_time: dict[str, float] = {}
     for arm in ARMS:
         legit = [t for t in by_arm[arm] if t.persona in LEGITIMATE_PERSONAS]
         scam = [t for t in by_arm[arm] if t.persona in SCAM_PERSONAS]
-        legit_mean_time[arm] = _summarise(legit)["mean_time_seconds"]
-        entry = _summarise(by_arm[arm])
+        legit_summary = _summarise(legit)
+        legit_mean_time[arm] = float(legit_summary["mean_time_seconds"])
+        entry: dict[str, Any] = dict(_summarise(by_arm[arm]))
         entry["arm_name"] = ARM_NAMES[arm]
         entry["scam_persona_proceed_rate"] = _summarise(scam)["proceed_rate"]
-        entry["legitimate_abandon_rate"] = _summarise(legit)["abandon_rate"]
+        entry["legitimate_abandon_rate"] = legit_summary["abandon_rate"]
         entry["legitimate_mean_time_seconds"] = legit_mean_time[arm]
         arms_summary[arm] = entry
     for arm in ARMS:

@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased
+
+- `pyproject.toml` packaging (src layout, no runtime dependencies) with a
+  `crypto-kiosk-warning-lab` console script (`simulation`, `power`,
+  `analyze-log`, `validate-scenarios`); the `scripts/` wrappers call the
+  same code.
+- Input validation in `crypto_kiosk_warning_lab.validation`: scenario CSV
+  rows and demo event logs fail loudly naming the row/event and field.
+  `scripts/analyze_event_log.py` validates and summarises a downloaded
+  log; `examples/sample_event_log.json` is a synthetic session to try.
+- Power analysis rejects out-of-range alpha/power values, and its
+  effect-size table adapts to the chosen baseline instead of failing when
+  a default target is at or above it. Invalid CLI arguments now exit with
+  a message instead of a traceback.
+- Demo fixes: invalid amount or empty destination is rejected before
+  anything is logged; switching arms resets the intervention; focus moves
+  to the intervention and comprehension headings; the countdown announces
+  completion instead of every second; `event_count` includes the download
+  event itself.
+- Issue and pull-request templates and a code of conduct.
+
 ## 0.1.0 — 2027-01-01
 
 Initial local release.

@@ -35,6 +35,22 @@ class TestDemoHtml(unittest.TestCase):
         self.assertIn("kiosk-event-log.json", self.html)
         self.assertIn("no red flags found", self.html)
 
+    def test_entry_validation_and_accessibility_hooks(self):
+        # Invalid amount / empty destination are rejected before logging.
+        self.assertIn('id="entry-error"', self.html)
+        self.assertIn("Enter an amount greater than zero", self.html)
+        # Focus moves to the intervention and comprehension headings.
+        self.assertIn('id="intervention-heading" tabindex="-1"', self.html)
+        self.assertIn('id="check-heading" tabindex="-1"', self.html)
+        # Countdown announces completion, not every second.
+        self.assertIn('id="countdown-status"', self.html)
+        self.assertNotIn('id="countdown" aria-live', self.html)
+        # event_count includes the download event itself.
+        self.assertIn("event_count: events.length + 1", self.html)
+        # Labels for both inputs.
+        self.assertIn('<label for="amount">', self.html)
+        self.assertIn('<label for="wallet">', self.html)
+
 
 class TestDataset(unittest.TestCase):
     def test_seed_rows(self):

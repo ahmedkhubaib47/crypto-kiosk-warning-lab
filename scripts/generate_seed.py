@@ -7,11 +7,16 @@ transaction is represented. Wallet strings are truncated illustrative
 fragments, not usable addresses.
 
 Writes data/seed_scenarios.csv and the Hugging Face copy at
-huggingface/data/seed_scenarios.csv (identical bytes).
+huggingface/data/seed_scenarios.csv (identical bytes), overwriting both.
+Rows are validated against the scenario schema before anything is written.
+
+Usage:
+    python3 scripts/generate_seed.py
 """
 
 from __future__ import annotations
 
+import argparse
 import csv
 import itertools
 import sys
@@ -22,12 +27,12 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from crypto_kiosk_warning_lab import ARMS, PERSONAS  # noqa: E402
 from crypto_kiosk_warning_lab.simulation import ARM_NAMES  # noqa: E402
+from crypto_kiosk_warning_lab.validation import (  # noqa: E402
+    SCENARIO_FIELDS,
+    validate_scenario_rows,
+)
 
-FIELDS = [
-    "scenario_id", "persona", "arm", "arm_name", "amount_usd", "age_band",
-    "wallet_source", "coaching_signal", "urgency_signal", "fee_disclosed",
-    "risk_label", "recommended_action", "comprehension_check",
-]
+FIELDS = list(SCENARIO_FIELDS)
 
 AGE_BANDS = ("50_59", "60_69", "70_79", "80_plus", "40_49", "60_69")
 AMOUNTS = (250, 500, 1000, 2500, 5000, 9000)
@@ -69,8 +74,8 @@ COMPREHENSION_CHECK = (
 )
 
 
-def build_rows() -> list[dict]:
-    rows = []
+def build_rows() -> list[dict[str, object]]:
+    rows: list[dict[str, object]] = []
     counter = itertools.count(1)
     for persona in PERSONAS:
         traits = PERSONA_TRAITS[persona]
@@ -94,7 +99,7 @@ def build_rows() -> list[dict]:
     return rows
 
 
-def write_csv(rows: list[dict], path: Path) -> None:
+def write_csv(rows: list[dict[str, object]], path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=FIELDS)
@@ -103,7 +108,13 @@ def write_csv(rows: list[dict], path: Path) -> None:
 
 
 def main() -> int:
-    rows = build_rows()
+    parser = argparse.ArgumentParser(
+        prog="python3 scripts/generate_seed.py",
+        description="Regenerate the deterministic 96-row synthetic seed "
+                    "dataset, overwriting data/seed_scenarios.csv and "
+                    "huggingface/data/seed_scenarios.csv.")
+    parser.parse_args()
+    rows = validate_scenario_rows(build_rows())
     targets = [
         ROOT / "data" / "seed_scenarios.csv",
         ROOT / "huggingface" / "data" / "seed_scenarios.csv",
