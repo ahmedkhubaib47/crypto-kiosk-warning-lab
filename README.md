@@ -115,8 +115,9 @@ represented.
 | `recommended_action` | `pause_and_verify` or `no_red_flags_found` |
 | `comprehension_check` | The comprehension question text |
 
-A Hugging Face dataset card and an identical data copy live in
-`huggingface/`, prepared for `akhubaib47/crypto-kiosk-warning-lab`. A
+The seed dataset is published on Hugging Face:
+https://huggingface.co/datasets/akhubaib47/crypto-kiosk-warning-lab
+(card and identical data copy in `huggingface/`). A
 Hugging Face Space wrapping `demo/kiosk.html` is a possible future demo
 route; it is not part of v0.1.
 
