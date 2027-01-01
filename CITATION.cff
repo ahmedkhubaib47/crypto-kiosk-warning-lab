@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software or dataset, please cite it as below."
+title: "Crypto Kiosk Warning Lab"
+version: 0.1.0
+date-released: 2027-01-01
+authors:
+  - family-names: "Khubaib"
+    given-names: "Ahmed"
+    affiliation: "Georgia State University"
+abstract: >-
+  A simulated crypto kiosk comparing four warning interventions (plain
+  banner, direct coaching question, forced delay, trusted-contact prompt),
+  with a deterministic agent-based simulation under stated assumptions, a
+  sample-size calculator, and a 96-row synthetic seed scenario dataset.
+  Simulation output is not evidence about human behaviour.
+license: MIT
+keywords:
+  - fraud prevention
+  - crypto kiosk
+  - warning interventions
+  - older adults
+  - simulation

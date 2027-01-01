@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crypto Kiosk Warning Lab - simulator demo</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 1rem 1rem 7rem;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 22px; line-height: 1.5; background: #f4f6f8; color: #14202b;
+  }
+  main { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 1.7rem; margin: 0.2rem 0; }
+  h2 { font-size: 1.3rem; margin: 1.4rem 0 0.5rem; }
+  .card {
+    background: #ffffff; border: 2px solid #c9d4de; border-radius: 14px;
+    padding: 1.2rem; margin: 1rem 0;
+  }
+  .demo-note { background: #fff7e0; border-color: #d9b23c; }
+  .warning { background: #fdecec; border-color: #b3261e; }
+  .notice { background: #eaf2fb; border-color: #2f5f8f; }
+  label { display: block; font-weight: 700; margin: 1rem 0 0.3rem; }
+  input[type="number"], input[type="text"] {
+    width: 100%; font-size: 1.3rem; padding: 0.7rem; border-radius: 10px;
+    border: 2px solid #7d8fa1;
+  }
+  button {
+    font-size: 1.15rem; font-weight: 700; padding: 0.8rem 1.2rem;
+    border-radius: 12px; border: 2px solid #14202b; cursor: pointer;
+    background: #ffffff; color: #14202b; margin: 0.35rem 0.35rem 0.35rem 0;
+    min-height: 56px;
+  }
+  button.primary { background: #14532d; border-color: #14532d; color: #ffffff; }
+  button[aria-pressed="true"] { background: #14202b; color: #ffffff; }
+  button:focus-visible, input:focus-visible { outline: 4px solid #f2b705; outline-offset: 2px; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  #cancel-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+    background: #14202b; padding: 0.9rem 1rem; text-align: center;
+  }
+  #cancel-button {
+    background: #b3261e; border-color: #ffffff; color: #ffffff;
+    font-size: 1.35rem; width: min(560px, 100%); margin: 0;
+  }
+  .countdown { font-size: 3rem; font-weight: 800; text-align: center; }
+  .hidden { display: none; }
+  .small { font-size: 0.95rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Crypto kiosk simulator</h1>
+  <p>Warning-intervention research demo. No real money moves here, and no
+     real wallet is involved.</p>
+
+  <section class="card demo-note" aria-label="About this demo">
+    <strong>Research demo only.</strong> This page simulates a kiosk screen
+    so warning designs can be compared. It cannot tell whether any real
+    transaction has red flags. In study materials the wording for a
+    transaction with nothing flagged is &ldquo;no red flags found&rdquo;.
+  </section>
+
+  <section class="card" aria-labelledby="arm-heading">
+    <h2 id="arm-heading">1. Choose a warning design (arm)</h2>
+    <div role="group" aria-label="Intervention arm">
+      <button type="button" data-arm="A" aria-pressed="true">A: Warning banner</button>
+      <button type="button" data-arm="B" aria-pressed="false">B: Direct question</button>
+      <button type="button" data-arm="C" aria-pressed="false">C: Forced delay</button>
+      <button type="button" data-arm="D" aria-pressed="false">D: Trusted contact</button>
+    </div>
+    <p class="small">The arm can also be set in the address, for example
+       <code>?arm=B</code>.</p>
+  </section>
+
+  <section class="card" aria-labelledby="entry-heading">
+    <h2 id="entry-heading">2. Enter the purchase</h2>
+    <label for="amount">Amount in US dollars</label>
+    <input id="amount" type="number" min="1" step="1" inputmode="numeric"
+           value="500">
+    <label for="wallet">Destination wallet address</label>
+    <input id="wallet" type="text" autocomplete="off"
+           aria-describedby="wallet-help">
+    <p class="small" id="wallet-help">Paste or type an address to see the
+       warning that follows a paste.</p>
+    <div id="paste-warning" class="card warning hidden" role="alert">
+      <strong>You pasted that address.</strong> If someone sent you this
+      address by message, email, or phone, stop and check who they are
+      before continuing. Money sent to someone else&rsquo;s wallet usually
+      cannot be recovered.
+    </div>
+    <button type="button" id="continue-button" class="primary">Continue</button>
+  </section>
+
+  <section id="intervention" class="card hidden" aria-live="polite"
+           aria-labelledby="intervention-heading">
+    <h2 id="intervention-heading">3. Before you continue</h2>
+    <div id="arm-a" class="hidden">
+      <div class="card warning" role="alert">
+        <strong>Warning:</strong> Scammers use crypto kiosks. If someone
+        told you to pay a bill, fine, bail, or investment this way, it is
+        very likely a scam. No government agency or bank asks for payment
+        at a crypto kiosk.
+      </div>
+      <button type="button" data-decision="proceed">I understand, continue</button>
+    </div>
+    <div id="arm-b" class="hidden">
+      <p><strong>Is someone on the phone telling you to do this?</strong></p>
+      <button type="button" id="coached-yes">Yes</button>
+      <button type="button" id="coached-no">No</button>
+      <div id="coached-response" class="card warning hidden" role="alert">
+        <strong>Please stop.</strong> A person who stays on the phone while
+        you send money, and tells you what to say, is a common sign of a
+        scam. Hang up, then call the organisation they named using a number
+        you find yourself.
+      </div>
+      <button type="button" data-decision="proceed" id="arm-b-proceed" class="hidden">
+        Nobody is directing me, continue</button>
+    </div>
+    <div id="arm-c" class="hidden">
+      <p>Please wait and think before this can continue. The countdown in
+         this demo is shortened to 15 seconds.</p>
+      <p class="countdown" id="countdown" aria-live="polite">15</p>
+      <button type="button" data-decision="proceed" id="arm-c-proceed" disabled>
+        Continue after the wait</button>
+    </div>
+    <div id="arm-d" class="hidden">
+      <div class="card notice">
+        <p><strong>Check with someone you trust.</strong> Before sending,
+           call a family member, friend, or your bank and describe what you
+           are about to do and why. You can also ask kiosk support to review
+           this with you.</p>
+      </div>
+      <button type="button" id="contact-called">I checked with someone I trust</button>
+      <button type="button" data-decision="pause">Pause and check now</button>
+      <button type="button" data-decision="proceed" id="arm-d-proceed" class="hidden">
+        Continue after checking</button>
+    </div>
+  </section>
+
+  <section id="comprehension" class="card hidden" aria-labelledby="check-heading">
+    <h2 id="check-heading">4. Quick check</h2>
+    <p>If someone told you to send this money and to keep it secret, what
+       should you do before continuing?</p>
+    <button type="button" data-answer="wrong">Send it quickly, before they get upset</button>
+    <button type="button" data-answer="correct">Stop and check with someone I trust</button>
+    <button type="button" data-answer="wrong">Send a smaller amount to test it</button>
+    <p id="check-result" aria-live="polite"></p>
+  </section>
+
+  <section class="card" aria-labelledby="log-heading">
+    <h2 id="log-heading">Session event log</h2>
+    <p class="small">Events are recorded on this page only, following the
+       schema in <code>docs/event-log-schema.md</code>. Download them as
+       JSON to inspect or analyse a session.</p>
+    <button type="button" id="download-log">Download event log (JSON)</button>
+    <p id="outcome" aria-live="polite"></p>
+  </section>
+</main>
+
+<div id="cancel-bar">
+  <button type="button" id="cancel-button">Cancel and stop</button>
+</div>
+
+<script>
+"use strict";
+var sessionStart = Date.now();
+var events = [];
+var arm = "A";
+var countdownTimer = null;
+
+function logEvent(type, detail) {
+  events.push({
+    schema_version: "1.0",
+    session_id: "demo-session",
+    arm: arm,
+    event_type: type,
+    elapsed_ms: Date.now() - sessionStart,
+    detail: detail || {}
+  });
+}
+
+function setArm(next, source) {
+  if (["A", "B", "C", "D"].indexOf(next) === -1) { next = "A"; }
+  arm = next;
+  var buttons = document.querySelectorAll("[data-arm]");
+  buttons.forEach(function (button) {
+    button.setAttribute("aria-pressed",
+      button.getAttribute("data-arm") === arm ? "true" : "false");
+  });
+  logEvent("arm_selected", { arm: arm, source: source });
+}
+
+document.querySelectorAll("[data-arm]").forEach(function (button) {
+  button.addEventListener("click", function () {
+    setArm(button.getAttribute("data-arm"), "button");
+  });
+});
+
+var params = new URLSearchParams(window.location.search);
+setArm((params.get("arm") || "A").toUpperCase(), "url_parameter");
+
+var walletInput = document.getElementById("wallet");
+walletInput.addEventListener("paste", function () {
+  document.getElementById("paste-warning").classList.remove("hidden");
+  logEvent("wallet_address_pasted", {});
+});
+walletInput.addEventListener("change", function () {
+  logEvent("wallet_address_entered",
+    { length: walletInput.value.trim().length });
+});
+
+document.getElementById("continue-button").addEventListener("click", function () {
+  var amount = Number(document.getElementById("amount").value);
+  logEvent("amount_entered", { amount_usd: amount });
+  ["arm-a", "arm-b", "arm-c", "arm-d"].forEach(function (id) {
+    document.getElementById(id).classList.add("hidden");
+  });
+  document.getElementById("intervention").classList.remove("hidden");
+  document.getElementById("arm-" + arm.toLowerCase()).classList.remove("hidden");
+  logEvent("intervention_shown", { arm: arm });
+  if (arm === "C") { startCountdown(); }
+  document.getElementById("intervention-heading").scrollIntoView();
+});
+
+function startCountdown() {
+  var remaining = 15;
+  var display = document.getElementById("countdown");
+  var proceed = document.getElementById("arm-c-proceed");
+  display.textContent = String(remaining);
+  proceed.disabled = true;
+  window.clearInterval(countdownTimer);
+  countdownTimer = window.setInterval(function () {
+    remaining -= 1;
+    display.textContent = String(Math.max(remaining, 0));
+    if (remaining <= 0) {
+      window.clearInterval(countdownTimer);
+      proceed.disabled = false;
+      logEvent("countdown_completed", { demo_seconds: 15 });
+    }
+  }, 1000);
+}
+
+document.getElementById("coached-yes").addEventListener("click", function () {
+  document.getElementById("coached-response").classList.remove("hidden");
+  document.getElementById("arm-b-proceed").classList.add("hidden");
+  logEvent("coaching_question_answered", { answer: "yes" });
+});
+document.getElementById("coached-no").addEventListener("click", function () {
+  document.getElementById("coached-response").classList.add("hidden");
+  document.getElementById("arm-b-proceed").classList.remove("hidden");
+  logEvent("coaching_question_answered", { answer: "no" });
+});
+document.getElementById("contact-called").addEventListener("click", function () {
+  document.getElementById("arm-d-proceed").classList.remove("hidden");
+  logEvent("trusted_contact_checked", {});
+});
+
+document.querySelectorAll("[data-decision]").forEach(function (button) {
+  button.addEventListener("click", function () {
+    var decision = button.getAttribute("data-decision");
+    logEvent("decision", { decision: decision });
+    document.getElementById("outcome").textContent =
+      decision === "pause"
+        ? "Paused. Check with someone you trust before deciding."
+        : "Continuing in the simulation. No real transaction occurs.";
+    if (decision === "proceed") {
+      document.getElementById("comprehension").classList.remove("hidden");
+      logEvent("comprehension_check_shown", {});
+    }
+  });
+});
+
+document.querySelectorAll("[data-answer]").forEach(function (button) {
+  button.addEventListener("click", function () {
+    var correct = button.getAttribute("data-answer") === "correct";
+    logEvent("comprehension_answered", { correct: correct });
+    document.getElementById("check-result").textContent = correct
+      ? "Correct. Stopping to check is the protective step."
+      : "Not quite. Stopping to check with someone you trust is the protective step.";
+  });
+});
+
+document.getElementById("cancel-button").addEventListener("click", function () {
+  window.clearInterval(countdownTimer);
+  logEvent("decision", { decision: "abandon", via: "cancel_button" });
+  document.getElementById("outcome").textContent =
+    "Cancelled. In this simulation nothing was sent.";
+  document.getElementById("outcome").scrollIntoView();
+});
+
+document.getElementById("download-log").addEventListener("click", function () {
+  logEvent("event_log_downloaded", { event_count: events.length });
+  var blob = new Blob([JSON.stringify(events, null, 2)],
+    { type: "application/json" });
+  var link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "kiosk-event-log.json";
+  link.click();
+  URL.revokeObjectURL(link.href);
+});
+</script>
+</body>
+</html>

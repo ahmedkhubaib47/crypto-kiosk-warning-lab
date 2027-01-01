@@ -1,0 +1,190 @@
+{
+  "seed": 20270101,
+  "n_per_persona_arm_cell": 1000,
+  "total_trials": 16000,
+  "note": "Synthetic agent simulation under stated assumptions. Not evidence about human behaviour; see docs/protocol.md.",
+  "arms": {
+    "A": {
+      "n": 4000,
+      "proceed_rate": 0.902,
+      "pause_rate": 0.047,
+      "abandon_rate": 0.051,
+      "mean_time_seconds": 65.44,
+      "comprehension_pass_rate": 0.6222,
+      "arm_name": "plain_warning_banner",
+      "scam_persona_proceed_rate": 0.839,
+      "legitimate_abandon_rate": 0.0125,
+      "legitimate_mean_time_seconds": 65.05,
+      "legitimate_extra_time_vs_arm_a_seconds": 0.0
+    },
+    "B": {
+      "n": 4000,
+      "proceed_rate": 0.7947,
+      "pause_rate": 0.112,
+      "abandon_rate": 0.0932,
+      "mean_time_seconds": 86.37,
+      "comprehension_pass_rate": 0.7528,
+      "arm_name": "direct_question",
+      "scam_persona_proceed_rate": 0.6595,
+      "legitimate_abandon_rate": 0.0235,
+      "legitimate_mean_time_seconds": 80.97,
+      "legitimate_extra_time_vs_arm_a_seconds": 15.92
+    },
+    "C": {
+      "n": 4000,
+      "proceed_rate": 0.7073,
+      "pause_rate": 0.157,
+      "abandon_rate": 0.1358,
+      "mean_time_seconds": 148.29,
+      "comprehension_pass_rate": 0.7188,
+      "arm_name": "forced_delay_countdown",
+      "scam_persona_proceed_rate": 0.573,
+      "legitimate_abandon_rate": 0.073,
+      "legitimate_mean_time_seconds": 142.3,
+      "legitimate_extra_time_vs_arm_a_seconds": 77.25
+    },
+    "D": {
+      "n": 4000,
+      "proceed_rate": 0.683,
+      "pause_rate": 0.1675,
+      "abandon_rate": 0.1495,
+      "mean_time_seconds": 110.39,
+      "comprehension_pass_rate": 0.7843,
+      "arm_name": "trusted_contact_prompt",
+      "scam_persona_proceed_rate": 0.512,
+      "legitimate_abandon_rate": 0.064,
+      "legitimate_mean_time_seconds": 102.42,
+      "legitimate_extra_time_vs_arm_a_seconds": 37.37
+    }
+  },
+  "by_persona_arm": {
+    "coached_scam_victim|A": {
+      "n": 1000,
+      "proceed_rate": 0.931,
+      "pause_rate": 0.03,
+      "abandon_rate": 0.039,
+      "mean_time_seconds": 53.3,
+      "comprehension_pass_rate": 0.331
+    },
+    "coached_scam_victim|B": {
+      "n": 1000,
+      "proceed_rate": 0.809,
+      "pause_rate": 0.109,
+      "abandon_rate": 0.082,
+      "mean_time_seconds": 76.55,
+      "comprehension_pass_rate": 0.575
+    },
+    "coached_scam_victim|C": {
+      "n": 1000,
+      "proceed_rate": 0.691,
+      "pause_rate": 0.162,
+      "abandon_rate": 0.147,
+      "mean_time_seconds": 138.65,
+      "comprehension_pass_rate": 0.511
+    },
+    "coached_scam_victim|D": {
+      "n": 1000,
+      "proceed_rate": 0.595,
+      "pause_rate": 0.212,
+      "abandon_rate": 0.193,
+      "mean_time_seconds": 105.67,
+      "comprehension_pass_rate": 0.636
+    },
+    "uncoached_scam_victim|A": {
+      "n": 1000,
+      "proceed_rate": 0.747,
+      "pause_rate": 0.113,
+      "abandon_rate": 0.14,
+      "mean_time_seconds": 78.36,
+      "comprehension_pass_rate": 0.493
+    },
+    "uncoached_scam_victim|B": {
+      "n": 1000,
+      "proceed_rate": 0.51,
+      "pause_rate": 0.246,
+      "abandon_rate": 0.244,
+      "mean_time_seconds": 106.99,
+      "comprehension_pass_rate": 0.715
+    },
+    "uncoached_scam_victim|C": {
+      "n": 1000,
+      "proceed_rate": 0.455,
+      "pause_rate": 0.295,
+      "abandon_rate": 0.25,
+      "mean_time_seconds": 169.89,
+      "comprehension_pass_rate": 0.656
+    },
+    "uncoached_scam_victim|D": {
+      "n": 1000,
+      "proceed_rate": 0.429,
+      "pause_rate": 0.294,
+      "abandon_rate": 0.277,
+      "mean_time_seconds": 131.03,
+      "comprehension_pass_rate": 0.751
+    },
+    "legitimate_buyer|A": {
+      "n": 1000,
+      "proceed_rate": 0.958,
+      "pause_rate": 0.025,
+      "abandon_rate": 0.017,
+      "mean_time_seconds": 82.95,
+      "comprehension_pass_rate": 0.856
+    },
+    "legitimate_buyer|B": {
+      "n": 1000,
+      "proceed_rate": 0.92,
+      "pause_rate": 0.047,
+      "abandon_rate": 0.033,
+      "mean_time_seconds": 99.17,
+      "comprehension_pass_rate": 0.888
+    },
+    "legitimate_buyer|C": {
+      "n": 1000,
+      "proceed_rate": 0.865,
+      "pause_rate": 0.064,
+      "abandon_rate": 0.071,
+      "mean_time_seconds": 156.93,
+      "comprehension_pass_rate": 0.88
+    },
+    "legitimate_buyer|D": {
+      "n": 1000,
+      "proceed_rate": 0.855,
+      "pause_rate": 0.084,
+      "abandon_rate": 0.061,
+      "mean_time_seconds": 119.62,
+      "comprehension_pass_rate": 0.897
+    },
+    "legitimate_urgent|A": {
+      "n": 1000,
+      "proceed_rate": 0.972,
+      "pause_rate": 0.02,
+      "abandon_rate": 0.008,
+      "mean_time_seconds": 47.15,
+      "comprehension_pass_rate": 0.809
+    },
+    "legitimate_urgent|B": {
+      "n": 1000,
+      "proceed_rate": 0.94,
+      "pause_rate": 0.046,
+      "abandon_rate": 0.014,
+      "mean_time_seconds": 62.76,
+      "comprehension_pass_rate": 0.833
+    },
+    "legitimate_urgent|C": {
+      "n": 1000,
+      "proceed_rate": 0.818,
+      "pause_rate": 0.107,
+      "abandon_rate": 0.075,
+      "mean_time_seconds": 127.67,
+      "comprehension_pass_rate": 0.828
+    },
+    "legitimate_urgent|D": {
+      "n": 1000,
+      "proceed_rate": 0.853,
+      "pause_rate": 0.08,
+      "abandon_rate": 0.067,
+      "mean_time_seconds": 85.23,
+      "comprehension_pass_rate": 0.853
+    }
+  }
+}
